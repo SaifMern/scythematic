@@ -36,7 +36,7 @@ const slides = [
 const slideVariants = {
   enter: (direction) => ({
     opacity: 0,
-    x: direction > 0 ? 80 : -80,
+    x: direction > 0 ? 60 : -60,
     scale: 0.98,
   }),
   center: {
@@ -44,7 +44,7 @@ const slideVariants = {
     x: 0,
     scale: 1,
     transition: {
-      duration: 0.8,
+      duration: 0.7,
       ease: [0.16, 1, 0.3, 1],
       when: 'beforeChildren',
       staggerChildren: 0.08,
@@ -52,34 +52,24 @@ const slideVariants = {
   },
   exit: (direction) => ({
     opacity: 0,
-    x: direction > 0 ? -80 : 80,
+    x: direction > 0 ? -60 : 60,
     scale: 0.98,
-    transition: {
-      duration: 0.42,
-      ease: [0.7, 0, 0.84, 0],
-    },
+    transition: { duration: 0.35, ease: [0.7, 0, 0.84, 0] },
   }),
 };
 
 const itemVariants = {
-  enter: {
-    opacity: 0,
-    y: 22,
-  },
+  enter: { opacity: 0, y: 18 },
   center: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.62,
-      ease: [0.16, 1, 0.3, 1],
-    },
+    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
   },
 };
 
 export default function HeroSection() {
   const [[activeIndex, direction], setSlide] = useState([0, 1]);
   const [touchStart, setTouchStart] = useState(null);
-
   const activeSlide = slides[activeIndex];
 
   const nextSlide = useCallback(() => {
@@ -99,28 +89,22 @@ export default function HeroSection() {
   );
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      nextSlide();
-    }, AUTOPLAY_DELAY);
-
+    const timer = setTimeout(() => { nextSlide(); }, AUTOPLAY_DELAY);
     return () => clearTimeout(timer);
   }, [activeIndex, nextSlide]);
 
   const handleTouchEnd = (e) => {
     if (touchStart === null) return;
-
     const touchEnd = e.changedTouches[0].clientX;
     const diff = touchStart - touchEnd;
-
     if (diff > 60) nextSlide();
     if (diff < -60) prevSlide();
-
     setTouchStart(null);
   };
 
   return (
     <section
-      className="relative flex min-h-[520px] items-center overflow-hidden bg-slate-950 px-4 pb-10 pt-28 sm:min-h-[620px] sm:px-6 sm:pb-12 sm:pt-32 lg:min-h-screen lg:px-8 lg:pb-12 lg:pt-32"
+      className="relative flex items-center overflow-hidden bg-slate-950 px-4 pb-10 pt-24 sm:px-6 sm:pb-12 sm:pt-28 lg:min-h-screen lg:px-8 lg:pb-12 lg:pt-32"
       onTouchStart={(e) => setTouchStart(e.touches[0].clientX)}
       onTouchEnd={handleTouchEnd}
     >
@@ -132,76 +116,85 @@ export default function HeroSection() {
 
       <div className="relative z-20 mx-auto w-full max-w-7xl">
         <div className="mx-auto max-w-5xl text-center">
-          {/* Slider Content */}
-          <div className="relative min-h-[285px] overflow-visible sm:min-h-[340px] md:min-h-[390px] lg:min-h-[440px]">
-            <AnimatePresence custom={direction} mode="wait">
-              <motion.div
-                key={activeIndex}
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                className="absolute inset-x-0 top-0 mx-auto px-2 sm:px-4"
+
+          {/*
+            Slide wrapper: overflow-hidden prevents any bleed.
+            We render ALL slides stacked; only the active one is visible.
+            This keeps the outer height stable — no layout shift.
+          */}
+          <div className="relative px-2 sm:px-4">
+            {slides.map((slide, index) => (
+              <div
+                key={index}
+                className={index === activeIndex ? 'block' : 'invisible absolute inset-x-0 top-0 pointer-events-none'}
+                aria-hidden={index !== activeIndex}
               >
-                <motion.h1
-                  variants={itemVariants}
-                  className="page-title mx-auto mb-5 max-w-4xl text-white"
-                >
-                  {activeSlide.title}
-                  <br />
-                  <span className="text-gradient">
-                    {activeSlide.highlight}
-                  </span>
-                </motion.h1>
+                <AnimatePresence custom={direction} mode="wait">
+                  {index === activeIndex && (
+                    <motion.div
+                      key={activeIndex}
+                      custom={direction}
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                    >
+                      <motion.h1
+                        variants={itemVariants}
+                        className="page-title mx-auto mb-4 max-w-4xl text-white"
+                      >
+                        {slide.title}
+                        <br />
+                        <span className="text-gradient">{slide.highlight}</span>
+                      </motion.h1>
 
-                <motion.p
-                  variants={itemVariants}
-                  className="page-subtitle mx-auto mb-6 max-w-2xl line-clamp-3"
-                >
-                  {activeSlide.description}
-                </motion.p>
+                      <motion.p
+                        variants={itemVariants}
+                        className="page-subtitle mx-auto mb-6 max-w-2xl line-clamp-3"
+                      >
+                        {slide.description}
+                      </motion.p>
 
-                <motion.div
-                  variants={itemVariants}
-                  className="flex flex-col items-center justify-center gap-3 sm:flex-row"
-                >
-                  <button className="group flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-medium transition-all duration-300 hover:scale-105 hover:bg-primary-dark hover:shadow-lg hover:shadow-primary/30 sm:w-auto sm:text-base">
-                    {activeSlide.primaryBtn}
-                    <ArrowRight
-                      size={18}
-                      className="transition-transform duration-300 group-hover:translate-x-1"
-                    />
-                  </button>
-
-                  <button className="w-full rounded-full glass px-7 py-3.5 text-sm font-medium transition-all duration-300 hover:scale-105 hover:bg-white/10 sm:w-auto sm:text-base">
-                    {activeSlide.secondaryBtn}
-                  </button>
-                </motion.div>
-              </motion.div>
-            </AnimatePresence>
+                      <motion.div
+                        variants={itemVariants}
+                        className="flex flex-col items-center justify-center gap-3 sm:flex-row"
+                      >
+                        <button className="group flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-medium transition-all duration-300 hover:scale-105 hover:bg-primary-dark hover:shadow-lg hover:shadow-primary/30 sm:w-auto sm:text-base">
+                          {slide.primaryBtn}
+                          <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
+                        </button>
+                        <button className="w-full rounded-full glass px-7 py-3.5 text-sm font-medium transition-all duration-300 hover:scale-105 hover:bg-white/10 sm:w-auto sm:text-base">
+                          {slide.secondaryBtn}
+                        </button>
+                      </motion.div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ))}
           </div>
 
-          {/* Indicators */}
-          <div className="mt-1 sm:mt-2 flex items-center justify-center">
+          {/* Indicators — always below content, never overlaps */}
+          <div className="mt-8 flex items-center justify-center sm:mt-10">
             <div className="flex items-center gap-3">
               {slides.map((_, index) => (
                 <button
                   key={index}
                   type="button"
                   onClick={() => goToSlide(index)}
-                  aria-label={`Go to slide ${index + 1}`}
-                  className={`h-2.5 w-2.5 rounded-full transition-colors duration-300 ${
-                    activeIndex === index
+                  aria-label={'Go to slide ' + (index + 1)}
+                  className={
+                    'h-2.5 w-2.5 rounded-full transition-colors duration-300 ' +
+                    (activeIndex === index
                       ? 'bg-primary shadow-lg shadow-primary/40'
-                      : 'bg-white/30 hover:bg-white/60'
-                  }`}
+                      : 'bg-white/30 hover:bg-white/60')
+                  }
                 />
               ))}
             </div>
           </div>
 
-          {/* Progress */}
+          {/* Progress bar */}
           <div className="mx-auto mt-3 h-1 w-full max-w-[220px] overflow-hidden rounded-full bg-white/10">
             <motion.div
               key={activeIndex}
@@ -209,12 +202,10 @@ export default function HeroSection() {
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               style={{ transformOrigin: 'left' }}
-              transition={{
-                duration: AUTOPLAY_DELAY / 1000,
-                ease: 'linear',
-              }}
+              transition={{ duration: AUTOPLAY_DELAY / 1000, ease: 'linear' }}
             />
           </div>
+
         </div>
       </div>
     </section>
