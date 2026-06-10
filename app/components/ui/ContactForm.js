@@ -1,48 +1,57 @@
 'use client';
 
 import { useState } from 'react';
-import { Send, CheckCircle2 } from 'lucide-react';
+import { Send, CheckCircle2, Loader2 } from 'lucide-react';
+
+const INITIAL_STATE = {
+  from_name: '',
+  from_email: '',
+  phone: '',
+  subject: '',
+  message: '',
+};
 
 export default function ContactForm() {
-  const [form, setForm] = useState({
-    from_name: '',
-    from_email: '',
-    phone: '',
-    subject: '',
-    message: '',
-  });
-
+  const [form, setForm] = useState(INITIAL_STATE);
   const [status, setStatus] = useState('idle');
 
   function handleChange(e) {
+    var name = e.target.name;
+    var value = e.target.value;
     setForm(function(prev) {
-      return Object.assign({}, prev, { [e.target.name]: e.target.value });
+      return Object.assign({}, prev, { [name]: value });
     });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     if (status === 'loading') return;
-
     setStatus('loading');
 
-    const emailSubject = form.subject.trim() || 'Project Inquiry';
-    const emailBody = [
-      `Name: ${form.from_name}`,
-      `Email: ${form.from_email}`,
-      form.phone ? `Phone: ${form.phone}` : '',
-      '',
-      form.message,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    try {
+      var res = await fetch('https://formspree.io/f/mjgdebok', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: form.from_name,
+          email: form.from_email,
+          phone: form.phone || 'Not provided',
+          subject: form.subject || 'Project Inquiry',
+          message: form.message,
+        }),
+      });
 
-    window.location.href = `mailto:hello@scythematic.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+      if (!res.ok) throw new Error('Failed');
 
-    window.setTimeout(function() {
       setStatus('success');
-      setForm({ from_name: '', from_email: '', phone: '', subject: '', message: '' });
-    }, 500);
+      setForm(INITIAL_STATE);
+    } catch (err) {
+      console.error(err);
+      setStatus('error');
+    }
   }
 
   if (status === 'success') {
@@ -51,10 +60,10 @@ export default function ContactForm() {
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-primary">
           <CheckCircle2 className="h-8 w-8" />
         </div>
-        <h3 className="card-title text-white">Message Sent!</h3>
+        <h3 className="card-title text-white">Message Sent Successfully</h3>
         <p className="section-copy max-w-sm text-slate-300">
-          Thank you for reaching out. We will get back to you shortly. Check
-          your email app is ready with the message details.
+          Thank you for contacting Scythematic. Our team has received your
+          inquiry and will respond shortly.
         </p>
         <button
           type="button"
@@ -76,29 +85,20 @@ export default function ContactForm() {
             Full Name <span className="text-primary">*</span>
           </label>
           <input
-            id="from_name"
-            name="from_name"
-            type="text"
-            required
+            id="from_name" name="from_name" type="text" required
             placeholder="John Smith"
-            value={form.from_name}
-            onChange={handleChange}
+            value={form.from_name} onChange={handleChange}
             className="rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-primary/50 focus:bg-white/[0.08]"
           />
         </div>
-
         <div className="flex flex-col gap-1.5">
           <label htmlFor="from_email" className="text-xs font-semibold uppercase tracking-widest text-white/50">
             Email <span className="text-primary">*</span>
           </label>
           <input
-            id="from_email"
-            name="from_email"
-            type="email"
-            required
+            id="from_email" name="from_email" type="email" required
             placeholder="john@example.com"
-            value={form.from_email}
-            onChange={handleChange}
+            value={form.from_email} onChange={handleChange}
             className="rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-primary/50 focus:bg-white/[0.08]"
           />
         </div>
@@ -110,27 +110,20 @@ export default function ContactForm() {
             Phone
           </label>
           <input
-            id="phone"
-            name="phone"
-            type="tel"
+            id="phone" name="phone" type="tel"
             placeholder="+92 300 0000000"
-            value={form.phone}
-            onChange={handleChange}
+            value={form.phone} onChange={handleChange}
             className="rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-primary/50 focus:bg-white/[0.08]"
           />
         </div>
-
         <div className="flex flex-col gap-1.5">
           <label htmlFor="subject" className="text-xs font-semibold uppercase tracking-widest text-white/50">
             Subject
           </label>
           <input
-            id="subject"
-            name="subject"
-            type="text"
+            id="subject" name="subject" type="text"
             placeholder="Project Inquiry"
-            value={form.subject}
-            onChange={handleChange}
+            value={form.subject} onChange={handleChange}
             className="rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-primary/50 focus:bg-white/[0.08]"
           />
         </div>
@@ -141,16 +134,18 @@ export default function ContactForm() {
           Message <span className="text-primary">*</span>
         </label>
         <textarea
-          id="message"
-          name="message"
-          required
-          rows={5}
+          id="message" name="message" required rows={5}
           placeholder="Tell us about your project..."
-          value={form.message}
-          onChange={handleChange}
+          value={form.message} onChange={handleChange}
           className="resize-none rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-primary/50 focus:bg-white/[0.08]"
         />
       </div>
+
+      {status === 'error' && (
+        <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          Something went wrong. Please try again or email us directly.
+        </p>
+      )}
 
       <button
         type="submit"
@@ -159,7 +154,8 @@ export default function ContactForm() {
       >
         {status === 'loading' ? (
           <>
-            Preparing...
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Sending...
           </>
         ) : (
           <>

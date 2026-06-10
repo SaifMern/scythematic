@@ -24,13 +24,13 @@ const contactInfo = [
     title: 'Call Us',
     value: '+92 326 4869263',
     description: 'Talk directly with our team.',
-    href: 'tel:+923166237612',
+    href: 'tel:+923264869263',
     color: 'from-primary to-accent',
   },
   {
     icon: MapPin,
     title: 'Location',
-    value: 'Office # 02,-05 2nd Floor, UBL Bank, Main Boulevard, Bahria Town, Lahore.',
+    value: 'Office # 02-05, 2nd Floor, UBL Bank, Main Boulevard, Bahria Town, Lahore.',
     description: 'Working with clients worldwide.',
     href: '#',
     color: 'from-primary to-accent',
@@ -55,13 +55,13 @@ const bottomContact = [
   {
     icon: Phone,
     label: 'Phone:',
-    value: '+92 316 166237612',
-    href: 'tel:+923264859263',
+    value: '+92 326 4869263',
+    href: 'tel:+923264869263',
   },
   {
     icon: MapPin,
     label: 'Address:',
-    value: 'Office # 02,-05 2nd Floor, UBL Bank, Main Boulevard, Bahria Town, Lahore.',
+    value: 'Office # 02-05, 2nd Floor, UBL Bank, Main Boulevard, Bahria Town, Lahore.',
     href: '#',
   },
 ];
@@ -238,26 +238,7 @@ export default function ContactPage() {
                       Fill out the form and our team will contact you shortly.
                     </p>
                   </div>
-
-                  <div
-                    className="
-                      [&_input]:border-white/10
-                      [&_input]:bg-white/[0.06]
-                      [&_input]:text-white
-                      [&_input]:placeholder:text-slate-300
-                      [&_input]:focus:border-primary/50
-                      [&_input]:focus:bg-white/[0.08]
-                      [&_textarea]:border-white/10
-                      [&_textarea]:bg-white/[0.06]
-                      [&_textarea]:text-white
-                      [&_textarea]:placeholder:text-slate-300
-                      [&_textarea]:focus:border-primary/50
-                      [&_textarea]:focus:bg-white/[0.08]
-                      [&_label]:text-white
-                    "
-                  >
-                    <ContactForm />
-                  </div>
+                  <ContactForm />
                 </div>
               </div>
             </motion.div>
@@ -268,7 +249,6 @@ export default function ContactPage() {
       {/* Contact Strip */}
       <section className="relative overflow-hidden bg-white px-4 py-10 text-slate-950 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(0,210,196,0.08),transparent_30%),radial-gradient(circle_at_80%_80%,rgba(59,130,246,0.08),transparent_34%)]" />
-
         <div className="container relative z-10 mx-auto">
           <motion.div
             variants={fadeUp}
